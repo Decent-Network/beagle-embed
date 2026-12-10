@@ -52,6 +52,8 @@ test("the served frame matches the export and does not set the hash", () => {
   assert.equal(readFileSync(new URL("../frame/beagle-frame.html", import.meta.url), "utf8"), html);
   assert.match(html, /beagle-web:backend/);
   assert.match(html, /beagle-connect:identity/);
+  assert.match(html, /\/api\/add/);
+  assert.match(html, /Hello from the beagle\.chat panel/);
   assert.doesNotMatch(html, /location\.hash/);
   assert.doesNotMatch(html, /interview/i);
 });

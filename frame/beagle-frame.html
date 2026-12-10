@@ -60,6 +60,13 @@
     + "var avatar = typeof profile.avatarDataUrl === 'string' && profile.avatarDataUrl.indexOf('data:image/') === 0 ? profile.avatarDataUrl : null;\n"
     + "return fetch('/api/set-profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: want, description: profile.description || '', punkId: punk, avatarDataUrl: avatar, onboarded: true }) });\n"
     + "}).catch(function () { if (n++ < 20) setTimeout(tick, 300); }); }; tick(); } }\n"
+    + "var addr = ''; try { addr = new URLSearchParams(location.search).get('address') || ''; } catch (e) {}\n"
+    + "if (addr) { var asked = 'beagle-embed:asked:' + addr; var have = ''; try { have = sessionStorage.getItem(asked) || ''; } catch (e) {}\n"
+    + "if (!have) { var a = 0; var ask = function () {\n"
+    + "fetch('/api/state').then(function (r) { return r.json(); }).then(function (j) {\n"
+    + "var me = j.me || {}; if (!(me.userId || me.hasIdentity) || !String(me.name || '').trim()) throw new Error('wait');\n"
+    + "return fetch('/api/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ address: addr, hello: 'Hello from the beagle.chat panel' }) });\n"
+    + "}).then(function () { try { sessionStorage.setItem(asked, '1'); } catch (e) {} }).catch(function () { if (a++ < 40) setTimeout(ask, 500); }); }; ask(); } }\n"
     + "<\/script>");
 })();
 </script>
