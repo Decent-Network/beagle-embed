@@ -1,9 +1,9 @@
 # Session memory (read me)
 
-Last updated: 2026-11-18
+Last updated: 2026-12-09
 
 ## Current pins
-- Package `@decentnetwork/beagle-embed` 0.2.1 is published as `latest` (registry may take a minute to list it). Adds `signInChoice` (one web sign-in unless this page can see port 8766), `localBeagle`, and `beagleMarkSvg`. 0.2.0 remains the previous version.
+- Package `@decentnetwork/beagle-embed` 0.2.3 is published as `latest`. The frame calls `/api/add` once the page key has a name, with hello `Hello from the beagle.chat panel`, once per address. Tag `v0.2.3`.
 - Example at `http://127.0.0.1:8787/example/index.html`. Header is **Sign in with Beagle**, then This computer or app.beagle.chat. Signed-in name and userid stay in that header. The chat column starts under the header (`top: var(--header-h)`), 380px, and the article uses the width beside it. Signed out, Chat uses this origin's `beagle-connect:identity`.
 - After **Open in this page**, measured 1,801,858 bytes (beagle-web.js 1,099,190, beagle-ui 0.2.40 429,984, plus the five vendor scripts). Nothing in that set loads before the click.
 - `openChat` does not start an empty peer. A `beagle-connect:identity` on this origin is copied into `beagle-web:kv:identity` before the bundle boots, so the panel has that userid and carrier address. No site key and port 8766 is up: `{ opened: false, reason: "installed" }`. No site key and nothing on 8766: `{ reason: "need-sign-in" }`. Not published; npm 0.1.0 still opens an empty peer.
