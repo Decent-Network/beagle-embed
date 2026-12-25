@@ -16,10 +16,10 @@
 // built beagle-web.js (and the vendor scripts it expects) in `assets`.
 // The gap is written up in the README.
 
-import { FRAME_HTML } from "./frame.js";
+import { FRAME_HTML, buildFrameHtml, FRAME_SCRIPTS, FRAME_BRIDGES } from "./frame.js";
 export { signInChoice, pageIsLoopback, localBeagle, beagleMarkSvg, showSignInChoice, signInChoiceHtml, WEB_CLIENT } from "./account.js";
 
-export { FRAME_HTML };
+export { FRAME_HTML, buildFrameHtml, FRAME_SCRIPTS, FRAME_BRIDGES };
 export const VERSION = "0.2.2";
 export const FRAME_PATH = "/beagle-frame.html";
 const PROFILE_KEY = "beagle-embed:profile";
@@ -204,7 +204,10 @@ function rememberProfile(profile) {
  *
  * No clientOrigin: the panel runs as this origin's site key
  * (`beagle-connect:identity`), inside /beagle-frame.html (override with
- * `frameUrl`). The host serves that file; `frameHtml` is its contents.
+ * `frameUrl`). The host serves that file; `frameHtml()` is its contents. The
+ * frame loads only the scripts written into it (app.beagle.chat's files, this
+ * site's /vendor/beagle-ui.js and /vendor/peer-webrtc.js): a site that serves
+ * other files makes its own with `frameHtml({ scripts: ["/path"], bridges })`.
  * Pass `assets` (the script URLs) and an optional `profile` { name,
  * description, punkId, avatarDataUrl }. The frame writes the profile when
  * the peer has no name yet.
@@ -215,8 +218,8 @@ function rememberProfile(profile) {
  *
  * @returns {Promise<{opened:boolean, reason:string, openUrl?:string, installedOrigin?:string|null}>}
  */
-export function frameHtml() {
-  return FRAME_HTML;
+export function frameHtml(opts) {
+  return opts ? buildFrameHtml(opts) : FRAME_HTML;
 }
 
 export async function openChat(el, opts = {}) {

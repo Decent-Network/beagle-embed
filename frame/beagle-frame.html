@@ -9,11 +9,32 @@
 <div id="root"></div>
 <script>
 (function () {
+  // Written when this page was made; nothing in the address can add to them.
+  var SCRIPTS = ["https://app.beagle.chat/vendor/react.production.min.js","https://app.beagle.chat/vendor/react-dom.production.min.js","https://app.beagle.chat/vendor/qrcode.js","https://app.beagle.chat/vendor/peer-webrtc.js","https://app.beagle.chat/vendor/chat-components.js","https://app.beagle.chat/beagle-web.js","/vendor/beagle-ui.js","/vendor/peer-webrtc.js"];
+  var BRIDGES = ["wss://bridge.beagle.chat/relay-ws","wss://im.beagle.chat/relay-ws"];
+  // Only inside a page of this origin: every ancestor, not just the parent.
+  function ownParent() {
+    try {
+      if (window.parent === window) return false;
+      var w = window;
+      while (w !== w.top) {
+        w = w.parent;
+        if (w.location.origin !== location.origin) return false;
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+  if (!ownParent()) return;
+  var allowed = [];
+  for (var s = 0; s < SCRIPTS.length; s++) {
+    try { var a = new URL(SCRIPTS[s], location.origin); allowed.push(a.origin + a.pathname); } catch (e) {}
+  }
   function safe(value) {
+    if (!value) return "";
     try {
       var u = new URL(value, location.href);
       if (u.protocol !== "https:" && u.protocol !== "http:") return "";
-      return u.href;
+      return allowed.indexOf(u.origin + u.pathname) >= 0 ? u.href : "";
     } catch (e) { return ""; }
   }
   try {
@@ -23,7 +44,7 @@
     }
   } catch (e) {}
   var q = new URLSearchParams(location.search);
-  globalThis.__BEAGLE_BRIDGE__ = q.get("bridge") || "";
+  globalThis.__BEAGLE_BRIDGE__ = (q.get("bridge") || "").split(",").filter(function (r) { return BRIDGES.indexOf(r) >= 0; }).join(",");
   try {
     var mirror = "beagle-web:kv:identity";
     if (!localStorage.getItem(mirror)) {
@@ -43,6 +64,9 @@
   }
   var ui = safe(q.get("beagleUi") || "");
   if (!ui) return;
+  // Set by the site's own page (we are inside it, see ownParent); a Carrier address or nothing.
+  var address = q.get("address") || "";
+  if (!/^[1-9A-HJ-NP-Za-km-z]{30,80}$/.test(address)) address = "";
   document.write("<script type=module>import { mount, setUiHost } from " + JSON.stringify(ui) + ";\n"
     + "setUiHost({ hostNeedsWelcome: true, hostPrefersRtcFile: true, hostHasKeyBackup: true, hostAssistant: false, hostEnsWrite: false,"
     + " fileUrl: function (name) { return '/api/file-download?name=' + encodeURIComponent(name); },"
@@ -60,7 +84,7 @@
     + "var avatar = typeof profile.avatarDataUrl === 'string' && profile.avatarDataUrl.indexOf('data:image/') === 0 ? profile.avatarDataUrl : null;\n"
     + "return fetch('/api/set-profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: want, description: profile.description || '', punkId: punk, avatarDataUrl: avatar, onboarded: true }) });\n"
     + "}).catch(function () { if (n++ < 20) setTimeout(tick, 300); }); }; tick(); } }\n"
-    + "var addr = ''; try { addr = new URLSearchParams(location.search).get('address') || ''; } catch (e) {}\n"
+    + "var addr = " + JSON.stringify(address) + ";\n"
     + "if (addr) { var asked = 'beagle-embed:asked:' + addr; var have = ''; try { have = sessionStorage.getItem(asked) || ''; } catch (e) {}\n"
     + "if (!have) { var a = 0; var ask = function () {\n"
     + "fetch('/api/state').then(function (r) { return r.json(); }).then(function (j) {\n"

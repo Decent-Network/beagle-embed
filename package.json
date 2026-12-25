@@ -17,7 +17,7 @@
   "scripts": {
     "serve": "node scripts/serve.mjs",
     "measure": "node scripts/measure.mjs",
-    "test": "node --test scripts/panel.test.mjs"
+    "test": "node --test scripts/panel.test.mjs scripts/frame.test.mjs"
   },
   "dependencies": {
     "@decentnetwork/beagle-ui": "^0.2.40"

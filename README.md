@@ -57,7 +57,9 @@ Pass `clientOrigin` when the visitor has signed in.
 - `http://127.0.0.1:8766` (this computer): the panel is that client. The key stays there. Return `{ opened: true, reason: "client" }`.
 - `https://app.beagle.chat`, or any other public origin: the panel is not a frame. The browser would start a second key. The panel shows a link, and the return is `{ opened: false, reason: "web-client", openUrl }`. `labels.webClient` and `labels.openWeb` replace the default sentence and link text.
 
-With no `clientOrigin`, the panel is this site's key inside a real page, `/beagle-frame.html`. Serve `frame/beagle-frame.html` at that path (or pass `frameUrl`). `frameHtml()` is the same document. `about:blank` is not used: on Safari the chat's back button would leave the host page. The address is a query parameter, not a hash.
+With no `clientOrigin`, the panel is this site's key inside a real page, `/beagle-frame.html`. Serve `frame/beagle-frame.html` at that path (or pass `frameUrl`). `frameHtml()` is the same document. `about:blank` is not used: on Safari the chat's back button would leave the host page.
+
+The frame runs next to the visitor's key, and anybody can link to it, so its own address decides nothing. It loads only the scripts written into it: app.beagle.chat's vendor files and `beagle-web.js`, and this site's `/vendor/beagle-ui.js` and `/vendor/peer-webrtc.js`. A site that serves other files makes its own frame with `frameHtml({ scripts: ["/api/beagle-ui"], bridges: ["wss://…"] })` (exact files, no hosts). Relays are only `wss://bridge.beagle.chat/relay-ws` and `wss://im.beagle.chat/relay-ws` unless the site adds one there. It runs only inside a page of its own origin: opened directly by a link, or framed by another site, it does nothing, so it sends no friend request either. The address is a query parameter, not a hash.
 
 `assets` are the script URLs in the table above. `profile` is `{ name, description, punkId, avatarDataUrl }`. The frame writes that name when the peer does not have one yet, so a friend request is not refused for an empty name. A picture is kept in `sessionStorage`, not in the URL.
 
