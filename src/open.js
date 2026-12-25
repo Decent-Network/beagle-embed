@@ -20,7 +20,7 @@ import { FRAME_HTML, buildFrameHtml, FRAME_SCRIPTS, FRAME_BRIDGES } from "./fram
 export { signInChoice, pageIsLoopback, localBeagle, beagleMarkSvg, showSignInChoice, signInChoiceHtml, WEB_CLIENT } from "./account.js";
 
 export { FRAME_HTML, buildFrameHtml, FRAME_SCRIPTS, FRAME_BRIDGES };
-export const VERSION = "0.2.2";
+export const VERSION = "0.2.4";
 export const FRAME_PATH = "/beagle-frame.html";
 const PROFILE_KEY = "beagle-embed:profile";
 

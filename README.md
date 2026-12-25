@@ -59,11 +59,22 @@ Pass `clientOrigin` when the visitor has signed in.
 
 With no `clientOrigin`, the panel is this site's key inside a real page, `/beagle-frame.html`. Serve `frame/beagle-frame.html` at that path (or pass `frameUrl`). `frameHtml()` is the same document. `about:blank` is not used: on Safari the chat's back button would leave the host page.
 
-The frame runs next to the visitor's key, and anybody can link to it, so its own address decides nothing. It loads only the scripts written into it: app.beagle.chat's vendor files and `beagle-web.js`, and this site's `/vendor/beagle-ui.js` and `/vendor/peer-webrtc.js`. A site that serves other files makes its own frame with `frameHtml({ scripts: ["/api/beagle-ui"], bridges: ["wss://…"] })` (exact files, no hosts). Relays are only `wss://bridge.beagle.chat/relay-ws` and `wss://im.beagle.chat/relay-ws` unless the site adds one there. It runs only inside a page of its own origin: opened directly by a link, or framed by another site, it does nothing, so it sends no friend request either. The address is a query parameter, not a hash.
+The frame runs next to the visitor's key, and anybody can link to it, so its own address decides nothing. It loads only the scripts written into it: app.beagle.chat's vendor files and `beagle-web.js`, and this site's `/vendor/beagle-ui.js` and `/vendor/peer-webrtc.js`. A site that serves other files makes its own frame with `frameHtml({ scripts: ["/api/beagle-ui"], bridges: ["wss://…"] })` (exact files, no hosts). Relays are only `wss://bridge.beagle.chat/relay-ws` and `wss://im.beagle.chat/relay-ws` unless the site adds one there. It runs only inside a page of its own origin: opened directly by a link, or framed by another site, it does nothing, so it sends no friend request either. The address is a query parameter, not a hash. `address` must be a Carrier address (base58, 30–80 characters); resolve a name such as `someone.beagles.eth` to its `carrierAddress` before you pass it, or no friend request is sent.
 
 `assets` are the script URLs in the table above. `profile` is `{ name, description, punkId, avatarDataUrl }`. The frame writes that name when the peer does not have one yet, so a friend request is not refused for an empty name. A picture is kept in `sessionStorage`, not in the URL.
 
 Size the host element yourself. The example dock is 380px wide and, under 700px, full screen. beagle-ui treats a frame under 700px as a phone, so the conversation fills the panel.
+
+## Upgrading to 0.2.4
+
+0.2.4 changes `beagle-frame.html`. A site that serves the panel must do this:
+
+1. **Replace its copy of `beagle-frame.html`** with the one in this release (`frame/beagle-frame.html`, or `frameHtml()`). The copy is a file on your site: updating the package does not change it.
+2. **If your scripts are elsewhere, name them.** The frame loads only app.beagle.chat's files (`/vendor/react.production.min.js`, `/vendor/react-dom.production.min.js`, `/vendor/qrcode.js`, `/vendor/peer-webrtc.js`, `/vendor/chat-components.js`, `/beagle-web.js`) and your own `/vendor/beagle-ui.js` and `/vendor/peer-webrtc.js`. If you serve beagle-ui or another script at a different path or host, build your frame with `frameHtml({ scripts: ["/api/beagle-ui"] })`, using exact files and no hosts. Anything not on the list is not loaded, and the panel stays blank.
+3. **Other relays** go in the same call: `frameHtml({ bridges: ["wss://relay.example/ws"] })`.
+4. **The panel runs only inside your own page.** Opened directly by a link, or framed by another site, `/beagle-frame.html` does nothing. Open it with `openChat`, as before.
+
+`openChat` and its options are unchanged.
 
 ## Sign-out does not delete the user
 
